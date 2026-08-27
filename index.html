@@ -1254,37 +1254,123 @@
             </div>
         </div>
 
-        <div id="section-admin" class="section card card-large no-print">
-            <div class="header"><h2>Administrator Panel</h2><p>Pengaturan Parameter & Manajemen Media</p></div>
+        <div id="section-superadmin" class="section card card-large no-print">
+            <div class="header"><h2>SuperAdmin Control Panel</h2><p>Konfigurasi Akses Modul & Database</p></div>
             
-            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
-                <div style="flex: 1; min-width: 250px; background: var(--surface-soft); padding: 15px; border-radius: 6px; border: 1px solid var(--surface);">
-                    <h3 style="margin-top:0; font-size:15px; color:var(--text);">📂 Kelola Publikasi yang Ada</h3>
-                    <div style="max-height:300px; overflow-y:auto; border: 1px solid var(--surface); border-radius: 6px; padding: 10px; background: var(--card);" id="adm-pub-manage-list">
-                        <p style="color:var(--muted); text-align:center; padding:20px;">Memuat publikasi...</p>
-                    </div>
-                    <button class="btn-primary" onclick="loadAdminPublikasi()" style="margin-top:10px; width:100%;">🔄 Refresh</button>
+            <div style="background: #1e293b; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <h3 style="margin-top: 0; border-bottom: 1px solid #334155; padding-bottom: 10px;">Konfigurasi Supabase API</h3>
+                <div class="form-group"><label style="color:#cbd5e1;">Supabase URL</label><input type="text" id="sa-supa-url" style="background:#0f172a; color:white; border-color:#334155;"></div>
+                <div class="form-group"><label style="color:#cbd5e1;">Supabase Anon Key</label><input type="password" id="sa-supa-key" style="background:#0f172a; color:white; border-color:#334155;"></div>
+                <button class="btn-escalate" onclick="simpanConfigSupabase()">Update & Reload Koneksi</button>
+            </div>
+            <div style="background: #0f172a; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <h3 style="margin-top: 0; border-bottom: 1px solid #334155; padding-bottom: 10px;">Pengaturan Sidebar</h3>
+                <div class="form-group"><label style="color:#cbd5e1;">Mode Sidebar</label>
+                    <select id="sa-sidebar-mode" style="background:#0f172a; color:white; border-color:#334155;">
+                        <option value="expanded">Expanded</option>
+                        <option value="collapsed">Collapsed</option>
+                    </select>
                 </div>
-                <div style="flex: 1; min-width: 250px; background: #f8fafc; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0;">
-                    <h3 style="margin-top:0; font-size:15px;">Manajemen Parameter (Reference Tables)</h3>
-                    <div class="form-row">
-                        <div class="form-group"><label>Pilih Tabel/Kategori</label><select id="adm-param-pilih" onchange="loadParamValues()"><option value="kategori_aduan">Kategori Aduan</option><option value="pic">Daftar PIC</option><option value="eskalasi">Level Eskalasi</option><option value="urgensi">Tingkat Urgensi</option><option value="sla_hari">SLA (Hari)</option><option value="sub_kategori">Sub Kategori</option><option value="hasil_verifikasi">Hasil Verifikasi</option></select></div>
-                    </div>
-                    <ul class="param-list" id="adm-param-list" style="background: var(--card); border: 1px solid var(--surface); height: 150px; overflow-y: auto; margin-bottom: 10px;"></ul>
-                    <div class="form-row">
-                        <div class="form-group"><input type="text" id="adm-param-baru" placeholder="Tambah opsi baru..."></div>
-                        <button class="btn-verify btn-small" style="height: 40px; margin-top:0;" onclick="tambahParameter()">+ Tambah</button>
-                    </div>
+                <button class="btn-admin" onclick="simpanSidebarPref()">Simpan Sidebar</button>
+            </div>
+            <h3 style="font-size: 15px; margin-bottom: 15px;">Matriks Hak Akses (Ceklist Interaktif)</h3>
+            <p style="font-size: 12px; color: #64748b; margin-top:-10px;">Centang modul yang diizinkan untuk masing-masing Role, lalu klik tombol Simpan di bagian bawah.</p>
+            
+            <div id="checklist-akses-container"></div>
+
+            <div class="card" style="background:#111827; color:white; padding:20px; margin-top: 20px;">
+                <h3 style="margin-top:0;">Manajemen Pengguna</h3>
+                <p style="font-size:13px; color:#cbd5e1; margin-bottom:12px;">Lihat, aktifkan/nonaktifkan, dan hapus profil pengguna.</p>
+                <button class="btn-search btn-small" onclick="muatUserManagement()">Muat Daftar Pengguna</button>
+                <div style="overflow-x:auto; margin-top:16px;">
+                    <table class="dashboard-table" id="user-management-table">
+                        <thead><tr><th>Nama</th><th>Email</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+                        <tbody><tr><td colspan="5" style="text-align:center;">Klik Muat Daftar Pengguna untuk menampilkan.</td></tr></tbody>
+                    </table>
                 </div>
-                <div style="flex: 1; min-width: 250px; background: var(--surface-soft); padding: 15px; border-radius: 6px; border: 1px solid var(--primary);">
-                    <h3 style="margin-top:0; font-size:15px; color:var(--primary);">Upload Publikasi & Edukasi (Admin/SuperAdmin)</h3>
-                    <div style="background:rgba(37,99,235,0.08); border:1px dashed rgba(37,99,235,0.2); border-radius:8px; padding:8px 10px; margin-bottom:10px; font-size:11px; color:#2563eb;">🔒 Hanya Admin</div>
+            </div>
+            
+            <!-- SuperAdmin: Manajemen Aduan Terkirim -->
+            <div class="card" style="background:#ffffff; border:1px solid #e2e8f0; padding:20px; margin-top: 20px;">
+                <h3 style="margin-top:0; color:#1e293b;">Manajemen Aduan — SuperAdmin</h3>
+                <p style="font-size:13px; color:#64748b; margin-bottom:12px;">Tampilkan aduan yang sudah Terkirim (atau status lain), lalu edit langsung di form Pelapor.</p>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center;">
+                    <select id="sa-aduan-status" style="padding:8px 12px; border-radius:6px; border:1px solid #cbd5e1; background:#fff;">
+                        <option value="Terkirim" selected>Terkirim</option>
+                        <option value="Tersimpan">Tersimpan</option>
+                        <option value="Diverifikasi">Diverifikasi</option>
+                        <option value="Proses PIC / Dieskalasi">Proses PIC</option>
+                        <option value="Menunggu Otorisasi">Menunggu Otorisasi</option>
+                        <option value="Menunggu Penerbitan SK">Menunggu SK</option>
+                        <option value="Selesai (SK Diterbitkan)">Selesai</option>
+                        <option value="Dikembalikan">Dikembalikan</option>
+                        <option value="__all__">Semua Status</option>
+                        <option value="keputusan_otorisasi">Keputusan Otorisasi</option>
+                    </select>
+                    <button class="btn-search btn-small" onclick="loadAduanSuperAdmin()">Muat Aduan</button>
+                    <span id="sa-aduan-info" style="font-size:12px; color:#475569;"></span>
                 </div>
+                <div style="overflow-x:auto;">
+                    <table class="dashboard-table" id="sa-aduan-table" style="width:100%; font-size:13px;">
+                        <thead><tr><th>ID</th><th>Pelapor</th><th>Terlapor</th><th>Tanggal</th><th>Status</th><th style="min-width:140px;">Aksi</th></tr></thead>
+                        <tbody><tr><td colspan="6" style="text-align:center; color:#64748b; padding:16px;">Klik Muat Aduan untuk menampilkan.</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <button class="btn-verify" style="margin-top: 20px;" onclick="simpanChecklistHakAkses()">Simpan Konfigurasi Hak Akses</button>
+        </div>
+
+        <div id="section-referensi" class="section card card-large no-print">
+            <div class="header">
+                <h2>Manajemen Tabel Referensi</h2>
+                <p>Mapping Struktur Database Aplikasi SIGAP</p>
+            </div>
+            
+            <div style="background: var(--card); padding: 20px; border-radius: 8px; border: 1px solid var(--input-border);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <h3 style="margin-top:0;">Daftar Tabel (Database Mapping)</h3>
+                    <button class="btn-success btn-small" onclick="tambahRowMapping()">+ Tambah Data Tabel</button>
+                </div>
+                <table class="dashboard-table">
+                    <thead>
+                        <tr><th>Nama Tabel</th><th>Fungsi / Deskripsi Utama</th><th>Kolom / Fields</th><th>Aksi</th></tr>
+                    </thead>
+                    <tbody id="mapping-tbody">
+                        <tr><td colspan="4" style="text-align:center;">Memuat data mapping tabel...</td></tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
   
 <script>
+    // KONFIGURASI HAK AKSES DEFAULT
+let aksesConfigGlobal = JSON.parse(localStorage.getItem('akses_config_sigap')) || {
+    'Pelapor': ['pelapor', 'lacak', 'dashboard', 'informasi', 'korespondensi'],
+    'Operator': ['pelapor', 'operator', 'lacak', 'dashboard', 'informasi', 'korespondensi'],
+    'Komite': ['eskalasi', 'dashboard', 'informasi', 'korespondensi'],
+    'PIC': ['pic', 'dashboard', 'informasi', 'korespondensi'],
+    'Direktur': ['otorisasi', 'dashboard', 'informasi', 'korespondensi'],
+    'Administrator': ['penetapan', 'laporan', 'admin', 'dashboard', 'informasi', 'korespondensi']
+};
+
+const daftarSemuaModul = [
+    { id: 'pelapor', nama: '1. Lapor & Datasheet' },
+    { id: 'operator', nama: '2. Panel Verifikasi' },
+    { id: 'eskalasi', nama: '3. Panel Eskalasi' },
+    { id: 'pic', nama: '4. Penanganan PIC' },
+    { id: 'otorisasi', nama: '5. Otorisasi Pimpinan' },
+    { id: 'penetapan', nama: '6. Penetapan SK' },
+    { id: 'lacak', nama: '7. Lacak Status' },
+    { id: 'dashboard', nama: '8. Dashboard Infografis' },
+    { id: 'laporan', nama: '9. Cetak Laporan (A4)' },
+    { id: 'informasi', nama: '10. Publikasi & Edukasi' },
+    { id: 'korespondensi', nama: '11. Korespondensi & Survey' },
+    { id: 'admin', nama: '13. Pengaturan Admin' }
+];
+
+let dbMappingData = [];
 // ================= SIGAP REAL SUPABASE - PRODUCTION READY - NO DUMMY =================
 const SUPABASE_URL = 'https://fltctnkdyubgkzzjicwm.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsdGN0bmtkeXViZ2t6emppY3dtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MTA0MTksImV4cCI6MjEwMzI4NjQxOX0.9AG9i11HayfmgH_fkWJiV2mbv3d3QiJKLMsO7bYj1ag';
@@ -1401,6 +1487,12 @@ function bukaTab(target){
   if(btn) btn.classList.add('active');
   if(target==='cetak-sk') syncCetakSKList();
   if(target==='cetak-laporan') loadCetakLaporan();
+  if(target === 'superadmin') {
+    renderChecklistSuperAdmin();
+}
+if(target === 'referensi') {
+    loadMappingTabel();
+}
 }
 
 function toggleSidebar(){ document.querySelector('.tab-container')?.classList.toggle('show-sidebar'); }
@@ -2151,7 +2243,58 @@ async function loadAdminKorespondensi(){
   const { data } = await supabaseClient.from('korespondensi').select('*').order('created_at',{ascending:false}).limit(20);
   console.log('korespondensi admin', data);
 }
+async function uploadPublikasiBaru() {
+    // 1. Ambil nilai dari input form
+    const judul = document.getElementById('adm-pub-judul')?.value.trim();
+    const kategori = document.getElementById('adm-pub-kategori')?.value;
+    const fileInput = document.getElementById('adm-pub-file');
+    const file = fileInput?.files?.[0];
 
+    // 2. Validasi input
+    if (!judul || !kategori || !file) {
+        showToast('Lengkapi Judul, Kategori, dan pilih File PDF!', true);
+        return;
+    }
+
+    const btn = document.getElementById('btn-upload-pub');
+    btn.disabled = true; 
+    btn.textContent = '⏳ Mengunggah...';
+
+    try {
+        // 3. Upload file ke Storage Supabase (bucket: 'publikasi')
+        const uploadRes = await uploadFile('publikasi', file);
+        if (!uploadRes.url) {
+            throw new Error('Gagal mendapatkan URL file dari server. Cek pengaturan Bucket Anda.');
+        }
+
+        // 4. Simpan data ke tabel database 'publikasi' SESUAI SKEMA SQL
+        const payload = {
+            judul: judul,
+            kategori: kategori,
+            file_url: uploadRes.url,
+            file_path: uploadRes.path,          // Ditambahkan sesuai skema
+            created_by: currentUser?.id || null // Ditambahkan sesuai skema (relasi ke profiles)
+        };
+
+        const { error } = await supabaseClient.from('publikasi').insert(payload);
+        if (error) throw error;
+
+        // 5. Sukses, reset form dan muat ulang daftar
+        showToast('✅ Publikasi berhasil diunggah!');
+        document.getElementById('adm-pub-judul').value = '';
+        fileInput.value = '';
+        
+        await loadAdminPublikasi(); // Refresh list publikasi
+
+    } catch (e) {
+        showToast('Gagal: ' + e.message, true);
+        console.error(e);
+    } finally {
+        // 6. Kembalikan tombol ke kondisi semula
+        btn.disabled = false; 
+        btn.textContent = '📤 Upload Dokumen';
+    }
+}
 // ========== INIT ==========
 document.addEventListener('DOMContentLoaded', async ()=>{
   // theme
@@ -2172,6 +2315,188 @@ document.addEventListener('DOMContentLoaded', async ()=>{
 
   console.log('✅ SIGAP REAL SUPABASE READY - NO DUMMY');
 });
+// =========================================================
+// SUPERADMIN & C-PANEL LOGIC
+// =========================================================
+function simpanConfigSupabase() {
+    const url = document.getElementById('sa-supa-url').value.trim();
+    const key = document.getElementById('sa-supa-key').value.trim();
+    if (!url || !key) return showToast('URL dan Anon Key harus diisi!', true);
+    localStorage.setItem('supa_url', url);
+    localStorage.setItem('supa_key', key);
+    alert("Konfigurasi tersimpan. Halaman akan dimuat ulang untuk menerapkan koneksi baru."); 
+    location.reload();
+}
+
+function simpanSidebarPref() {
+    const mode = document.getElementById('sa-sidebar-mode').value;
+    localStorage.setItem('sigap_sidebar_collapsed', (mode === 'collapsed').toString());
+    document.body.classList.toggle('sidebar-collapsed', mode === 'collapsed');
+    showToast('Pengaturan sidebar disimpan.');
+}
+
+function renderChecklistSuperAdmin() {
+    const container = document.getElementById('checklist-akses-container');
+    if(!container) return;
+    container.innerHTML = '';
+    const rolesToManage = ['Pelapor', 'Operator', 'Komite', 'PIC', 'Direktur', 'Administrator'];
+    rolesToManage.forEach(role => {
+        let htmlGrid = '';
+        const hakSaatIni = aksesConfigGlobal[role] || [];
+        daftarSemuaModul.forEach(modul => {
+            const isChecked = hakSaatIni.includes(modul.id) ? 'checked' : '';
+            htmlGrid += `<label><input type="checkbox" class="chk-matrix" data-role="${role}" value="${modul.id}" ${isChecked}> ${modul.nama}</label>`;
+        });
+        container.innerHTML += `<div class="role-card"><div class="role-title">Hak Akses: ${role}</div><div class="role-grid">${htmlGrid}</div></div>`;
+    });
+}
+
+function simpanChecklistHakAkses() {
+    const rolesToManage = ['Pelapor', 'Operator', 'Komite', 'PIC', 'Direktur', 'Administrator'];
+    rolesToManage.forEach(r => aksesConfigGlobal[r] = []);
+    document.querySelectorAll('.chk-matrix:checked').forEach(cb => {
+        aksesConfigGlobal[cb.getAttribute('data-role')].push(cb.value);
+    });
+    localStorage.setItem('akses_config_sigap', JSON.stringify(aksesConfigGlobal));
+    showToast("Konfigurasi Hak Akses berhasil disimpan!");
+}
+
+async function muatUserManagement() {
+    const tbody = document.querySelector('#user-management-table tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Memuat data...</td></tr>';
+    if (!supabaseClient) return tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Supabase tidak tersedia.</td></tr>';
+    const { data, error } = await supabaseClient.from('profiles').select('*').order('created_at', { ascending: false });
+    if (error || !data) return tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Gagal memuat pengguna.</td></tr>';
+    tbody.innerHTML = data.length ? data.map(user => `<tr>
+        <td>${user.full_name || user.name || '-'}</td>
+        <td>${user.email || '-'}</td>
+        <td>${user.role || '-'}</td>
+        <td>${user.is_active ? 'Aktif' : 'Nonaktif'}</td>
+        <td style="white-space:nowrap;">
+            <button class="btn-small" onclick="toggleUserActive('${user.id}', ${user.is_active})">${user.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+            <button class="btn-small btn-danger" onclick="hapusUser('${user.id}')">Hapus</button>
+        </td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;">Belum ada pengguna.</td></tr>';
+}
+
+async function toggleUserActive(userId, currentState) {
+    if (!confirm('Ubah status akun?')) return;
+    await supabaseClient.from('profiles').update({ is_active: !currentState }).eq('id', userId);
+    muatUserManagement();
+}
+
+async function hapusUser(userId) {
+    if (!confirm('Hapus pengguna ini dari profil?')) return;
+    await supabaseClient.from('profiles').delete().eq('id', userId);
+    muatUserManagement();
+}
+
+async function loadAduanSuperAdmin() {
+    const statusEl = document.getElementById('sa-aduan-status');
+    const tbody = document.querySelector('#sa-aduan-table tbody');
+    if (!tbody) return;
+    const statusFilter = statusEl ? statusEl.value : 'Terkirim';
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Memuat...</td></tr>';
+    
+    let query = supabaseClient.from('aduan').select('*').order('created_at', { ascending: false }).limit(200);
+    if (statusFilter && statusFilter !== '__all__') query = query.eq('status', statusFilter);
+    
+    const { data, error } = await query;
+    if (error || !data.length) return tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Tidak ada aduan.</td></tr>';
+    
+    tbody.innerHTML = data.map(a => `<tr>
+        <td><code style="font-size:11px;">${(a.id || '').toString().substring(0,8)}</code></td>
+        <td>${a.nama_pelapor || '-'}</td>
+        <td>${a.nama_terlapor || '-'}</td>
+        <td>${a.tanggal_kejadian ? new Date(a.tanggal_kejadian).toLocaleDateString('id-ID') : '-'}</td>
+        <td><span style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px; font-size:11px;">${a.status || '-'}</span></td>
+        <td>
+            <button class="btn-small btn-primary" onclick="editAduanSuperAdmin('${a.id}')">Edit</button>
+            <button class="btn-small btn-danger" onclick="hapusAduanSuperAdmin('${a.id}')">Hapus</button>
+        </td></tr>`).join('');
+}
+
+async function editAduanSuperAdmin(id) {
+    const { data: aduan } = await supabaseClient.from('aduan').select('*').eq('id', id).single();
+    if (!aduan) return showToast('Aduan tidak ditemukan', true);
+    ['nama','email','kontak','terlapor','jabatan','lokasi'].forEach(k => {
+        const el = document.getElementById(`input-${k}`);
+        if(el) el.value = aduan[`nama_${k}`] || aduan[`email_${k}`] || aduan[k] || aduan[`${k}_kejadian`] || '';
+    });
+    if(document.getElementById('input-tanggal')) document.getElementById('input-tanggal').value = aduan.tanggal_kejadian?.substring(0,10) || '';
+    if(document.getElementById('input-deskripsi')) document.getElementById('input-deskripsi').value = aduan.deskripsi_kejadian || aduan.deskripsi || '';
+    
+    window.editingId = id;
+    bukaTab('pelapor');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast(`Aduan #${id.substring(0,8)} dimuat ke form.`);
+}
+
+async function hapusAduanSuperAdmin(id) {
+    if (!confirm('Hapus aduan ini? Tindakan tidak dapat dibatalkan.')) return;
+    await supabaseClient.from('aduan').delete().eq('id', id);
+    showToast('Aduan dihapus');
+    loadAduanSuperAdmin();
+}
+
+// =========================================================
+// MAPPING TABEL & REFERENSI
+// =========================================================
+function renderMappingTabel() {
+    const tbody = document.getElementById('mapping-tbody');
+    if(!tbody) return;
+    tbody.innerHTML = dbMappingData.map((d, i) => `<tr>
+        <td>${d.tabel}</td>
+        <td>${d.fungsi}</td>
+        <td>${d.kolom}</td>
+        <td style="white-space:nowrap;">
+            <button class="btn-small btn-verify" onclick="editRowMapping(${i})">Edit</button>
+            <button class="btn-small btn-danger" onclick="hapusRowMapping(${i})">Hapus</button>
+        </td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;">Tidak ada data mapping</td></tr>';
+}
+
+async function loadMappingTabel() {
+    const dataDefault = [
+        {tabel: 'profiles', fungsi: 'Menyimpan data otentikasi dan role', kolom: 'id, email, name, role, is_active'},
+        {tabel: 'aduan', fungsi: 'Menyimpan entri laporan utama', kolom: 'id, nama_pelapor, terlapor, status, kategori...'},
+        {tabel: 'proses_penanganan', fungsi: 'Catatan tindak lanjut PIC', kolom: 'id, aduan_id, tanggapan_proses...'}
+    ];
+    try {
+        const { data } = await supabaseClient.from('system_settings').select('key_value').eq('key_name', 'db_mapping').single();
+        dbMappingData = data?.key_value ? JSON.parse(data.key_value) : dataDefault;
+    } catch(e) { dbMappingData = dataDefault; }
+    renderMappingTabel();
+}
+
+async function simpanKeSupabaseMapping() {
+    await supabaseClient.from('system_settings').upsert([{ key_name: 'db_mapping', key_value: JSON.stringify(dbMappingData) }], { onConflict: 'key_name' });
+}
+
+async function tambahRowMapping() {
+    const tabel = prompt("Nama Tabel:"); if(!tabel) return;
+    const fungsi = prompt("Fungsi / Deskripsi Utama:");
+    const kolom = prompt("Daftar Kolom (pisahkan dengan koma):");
+    dbMappingData.push({ tabel, fungsi, kolom });
+    renderMappingTabel();
+    await simpanKeSupabaseMapping();
+}
+
+async function editRowMapping(idx) {
+    const cur = dbMappingData[idx];
+    const tabel = prompt("Nama Tabel:", cur.tabel); if(!tabel) return;
+    const fungsi = prompt("Fungsi / Deskripsi Utama:", cur.fungsi);
+    const kolom = prompt("Daftar Kolom:", cur.kolom);
+    dbMappingData[idx] = { tabel, fungsi, kolom };
+    renderMappingTabel();
+    await simpanKeSupabaseMapping();
+}
+
+async function hapusRowMapping(idx) {
+    if(!confirm("Hapus baris tabel ini?")) return;
+    dbMappingData.splice(idx, 1);
+    renderMappingTabel();
+    await simpanKeSupabaseMapping();
+}
 </script>
 
 </body>
