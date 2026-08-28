@@ -1128,21 +1128,25 @@
                     </div>
                 </div>
                 <div style="display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:20px; margin-bottom:24px;">
-                    <div style="background: rgba(15,23,42,0.04); border-radius: 20px; padding: 18px;">
+    <!-- Grafik 1 -->
+                    <div style="background: rgba(15,23,42,0.04); border-radius: 20px; padding: 18px; position: relative; height: 320px;">
                         <h3 style="font-size:14px; margin-bottom:12px;">Distribusi Kategori (Bar)</h3>
-                        <canvas id="dashboard-chart" width="760" height="260" style="width:100%; height:260px; display:block;"></canvas>
+                        <canvas id="dashboard-chart"></canvas>
                     </div>
-                    <div style="background: rgba(15,23,42,0.04); border-radius: 20px; padding: 18px;">
+                    <!-- Grafik 2 -->
+                    <div style="background: rgba(15,23,42,0.04); border-radius: 20px; padding: 18px; position: relative; height: 320px;">
                         <h3 style="font-size:14px; margin-bottom:12px;">Distribusi Kategori (Pie)</h3>
-                        <canvas id="dashboard-pie" height="260"></canvas>
+                        <canvas id="dashboard-pie"></canvas>
                     </div>
-                    <div style="background: rgba(15,23,42,0.04); border-radius: 20px; padding: 18px;">
+                    <!-- Grafik 3 -->
+                    <div style="background: rgba(15,23,42,0.04); border-radius: 20px; padding: 18px; position: relative; height: 320px;">
                         <h3 style="font-size:14px; margin-bottom:12px;">Status Aduan (Doughnut)</h3>
-                        <canvas id="dashboard-doughnut" height="260"></canvas>
+                        <canvas id="dashboard-doughnut"></canvas>
                     </div>
-                    <div style="background: rgba(15,23,42,0.04); border-radius: 20px; padding: 18px;">
+                    <!-- Grafik 4 -->
+                    <div style="background: rgba(15,23,42,0.04); border-radius: 20px; padding: 18px; position: relative; height: 320px;">
                         <h3 style="font-size:14px; margin-bottom:12px;">Tren Bulanan (Line)</h3>
-                        <canvas id="dashboard-line" height="260"></canvas>
+                        <canvas id="dashboard-line"></canvas>
                     </div>
                 </div>
                 <h3 style="font-size:14px; margin-bottom:10px;">Distribusi Berdasarkan Kategori Utama:</h3>
@@ -1417,7 +1421,7 @@ const daftarSemuaModul = [
 ];
 
 let dbMappingData = [];
-let dashCharts = {};    
+let dashCharts = {};
 // ================= SIGAP REAL SUPABASE - PRODUCTION READY - NO DUMMY =================
 const SUPABASE_URL = 'https://fltctnkdyubgkzzjicwm.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZsdGN0bmtkeXViZ2t6emppY3dtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MTA0MTksImV4cCI6MjEwMzI4NjQxOX0.9AG9i11HayfmgH_fkWJiV2mbv3d3QiJKLMsO7bYj1ag';
@@ -1704,19 +1708,44 @@ async function loadAllData(){
   
 }
 
-async function loadAduanOptions(){
-  const { data:aduan } = await supabaseClient.from('aduan').select('id, kode_tracking, nama_terlapor, status').order('created_at', {ascending:false}).limit(200);
-  const ids=['op-pilih-aduan','esk-pilih-aduan','pic-pilih-aduan','ot-pilih-aduan','pen-pilih-aduan','cetak-sk-pilih'];
-  ids.forEach(id=>{
-    const sel=document.getElementById(id);
-    if(!sel) return;
-    const cur=sel.value;
-    sel.innerHTML='<option value="">-- Pilih Aduan --</option>';
-    (aduan||[]).forEach(a=>{
-      const o=document.createElement('option'); o.value=a.id; o.textContent=`${a.kode_tracking} | ${a.nama_terlapor} | ${a.status}`; sel.appendChild(o);
+async function loadAduanOptions() {
+    const { data: aduan } = await supabaseClient
+        .from('aduan')
+        .select('id, kode_tracking, nama_terlapor, status')
+        .order('created_at', { ascending: false })
+        .limit(200);
+
+    // Konfigurasi filter status untuk masing-masing dropdown form
+    const selectConfig = [
+        { id: 'op-pilih-aduan', statuses: ['baru', 'terkirim', 'Terkirim'] },
+        { id: 'esk-pilih-aduan', statuses: ['diverifikasi', 'Diverifikasi'] },
+        { id: 'pic-pilih-aduan', statuses: ['tereskalasi', 'diproses_pic', 'Proses PIC / Dieskalasi'] },
+        { id: 'ot-pilih-aduan', statuses: ['menunggu_otorisasi', 'Menunggu Otorisasi'] },
+        { id: 'pen-pilih-aduan', statuses: ['disahkan', 'Disahkan'] },
+        { id: 'cetak-sk-pilih', statuses: ['selesai_sk', 'Selesai (SK Diterbitkan)', 'disahkan'] }
+    ];
+
+    selectConfig.forEach(config => {
+        const sel = document.getElementById(config.id);
+        if (!sel) return;
+        
+        const cur = sel.value;
+        sel.innerHTML = '<option value="">-- Pilih Aduan --</option>';
+
+        // Filter aduan berdasarkan status yang diizinkan untuk dropdown ini
+        const filteredAduan = (aduan || []).filter(a => 
+            config.statuses.includes(a.status) || config.statuses.includes(a.status?.toLowerCase())
+        );
+
+        filteredAduan.forEach(a => {
+            const o = document.createElement('option');
+            o.value = a.id;
+            o.textContent = `${a.kode_tracking} | ${a.nama_terlapor} | ${a.status}`;
+            sel.appendChild(o);
+        });
+        
+        if (cur) sel.value = cur;
     });
-    if(cur) sel.value=cur;
-  });
 }
 
 async function updateDashboardStats(){
