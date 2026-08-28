@@ -767,6 +767,27 @@
                 <button class="btn-pic" id="btn-pic-simpan" onclick="simpanPenanganan()">Simpan & Ajukan Otorisasi</button>
                 <button class="btn-admin btn-small" style="margin-left:8px;" onclick="kembalikanProses('pic')">↩ Kembalikan ke Komite</button>
             </div>
+            <!-- PANEL BUKTI ADUAN (Dilindungi RBAC) -->
+            <div id="panel-bukti-pic" class="card card-large" style="display:none; border: 1px solid #38bdf8; background: rgba(56, 189, 248, 0.03);">
+                <h3 style="font-size:14px; margin-top:0; color: #0284c7;">📁 Akses Dokumen Bukti Aduan</h3>
+                <p style="font-size: 12px; color: #64748b; margin-top:-10px;">Daftar tautan dan file lampiran untuk aduan yang sedang Anda tangani/tindaklanjuti.</p>
+                <div style="overflow-x:auto;">
+                    <table class="dashboard-table">
+                        <thead>
+                            <tr>
+                                <th>Kode Aduan</th>
+                                <th>Terlapor</th>
+                                <th>Deskripsi Singkat</th>
+                                <th>Link Cloud</th>
+                                <th>File Lampiran</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ds-bukti-pic">
+                            <tr><td colspan="5" style="text-align:center;">Memuat data bukti...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
             <div class="card card-large">
                 <h3 style="font-size:14px; margin-top:0;">Datasheet: Tugas Berjalan & Selesai Ditangani</h3>
                 <div style="overflow-x:auto;">
@@ -1210,6 +1231,23 @@
                 </div>
             </div>
         </div>
+        
+        <div id="section-layanan" class="section no-print">
+            <div class="header">
+                <h2>Layanan Informasi & Konsultasi RSJD</h2>
+                <p>Integrasi Modul Pelayanan Publik (Jasa Pelayanan)</p>
+            </div>
+            <div class="card card-large">
+                <h3 style="margin-top:0; border-bottom:1px solid var(--primary); padding-bottom:10px; color:var(--text);">Portal Layanan Publik</h3>
+                <div style="background: var(--surface-soft); padding: 24px; border-radius: 12px; text-align: center; border: 1px dashed var(--input-border);">
+                    <div style="font-size: 40px; margin-bottom: 12px;">🛠️</div>
+                    <h4 style="margin: 0 0 10px 0; color: var(--text);">Modul Dalam Tahap Pengembangan</h4>
+                    <p style="color: var(--muted); font-size: 14px; max-width: 500px; margin: 0 auto;">
+                        Seksi ini akan dihubungkan dengan database aplikasi <b>Jasa Pelayanan</b> sesuai rancangan arsitektur sistem rumah sakit. Silakan gunakan panel navigasi lain untuk sementara waktu.
+                    </p>
+                </div>
+            </div>
+        </div>
 
         <div id="section-korespondensi" class="section no-print">
             <div class="header"><h2>Korespondensi & Survey Kepuasan</h2><p>Hubungi kami dan berikan penilaian layanan</p></div>
@@ -1404,7 +1442,12 @@ let aksesConfigGlobal = JSON.parse(localStorage.getItem('akses_config_sigap')) |
     'Direktur': ['otorisasi', 'dashboard', 'informasi', 'korespondensi'],
     'Administrator': ['penetapan', 'laporan', 'admin', 'dashboard', 'informasi', 'korespondensi']
 };
-
+if (aksesConfigGlobal['PIC'] && !aksesConfigGlobal['PIC'].includes('pic_bukti')) {
+    aksesConfigGlobal['PIC'].push('pic_bukti');
+    if (aksesConfigGlobal['Administrator']) aksesConfigGlobal['Administrator'].push('pic_bukti');
+    localStorage.setItem('akses_config_sigap', JSON.stringify(aksesConfigGlobal));
+}
+// ---------------------------------------
 const daftarSemuaModul = [
     { id: 'pelapor', nama: '1. Lapor & Datasheet' },
     { id: 'operator', nama: '2. Panel Verifikasi' },
@@ -1417,7 +1460,8 @@ const daftarSemuaModul = [
     { id: 'laporan', nama: '9. Cetak Laporan (A4)' },
     { id: 'informasi', nama: '10. Publikasi & Edukasi' },
     { id: 'korespondensi', nama: '11. Korespondensi & Survey' },
-    { id: 'admin', nama: '13. Pengaturan Admin' }
+    { id: 'admin', nama: '13. Pengaturan Admin' },
+    { id: 'pic_bukti', nama: '14. Akses Unduh Bukti (PIC)' } // -> Tambahan modul baru
 ];
 
 let dbMappingData = [];
@@ -1705,7 +1749,7 @@ async function loadAllData(){
   await loadAdminPublikasi();
   await renderPICDirectory();
   await loadParamValues();
-  
+  await loadBuktiPIC();
 }
 
 async function loadAduanOptions() {
@@ -1947,6 +1991,57 @@ async function simpanEskalasi(){
   await loadAllData();
 }
 function updatePICContactPreview(){}
+
+async function loadBuktiPIC() {
+    const panelBukti = document.getElementById('panel-bukti-pic');
+    if (!panelBukti) return;
+
+    // VALIDASI RBAC: Cek apakah role saat ini memiliki akses 'pic_bukti'
+    const roleMap = Object.keys(aksesConfigGlobal).find(k => k.toLowerCase() === (currentProfile?.role || '').toLowerCase());
+    const hakRole = aksesConfigGlobal[roleMap] || [];
+    
+    if (!hakRole.includes('pic_bukti') && currentProfile?.role !== 'Administrator') {
+        panelBukti.style.display = 'none'; // Sembunyikan panel jika tidak ada hak akses
+        return; 
+    }
+    
+    // Tampilkan panel jika lolos validasi RBAC
+    panelBukti.style.display = 'block';
+    
+    const tbody = document.getElementById('ds-bukti-pic');
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Memuat data bukti...</td></tr>';
+
+    // Ambil data aduan yang siap diproses atau sedang diproses oleh PIC
+    const { data, error } = await supabaseClient.from('v_aduan_lengkap')
+        .select('*')
+        .in('status', ['tereskalasi', 'diproses_pic']);
+
+    if (error || !data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Tidak ada bukti laporan untuk ditindaklanjuti.</td></tr>';
+        return;
+    }
+
+    // Render tabel bukti
+    tbody.innerHTML = data.map(a => `
+        <tr>
+            <td><b>${a.kode_tracking || '-'}</b></td>
+            <td>${a.nama_terlapor || '-'}</td>
+            <td style="max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${a.deskripsi_kejadian || ''}">
+                ${(a.deskripsi_kejadian || '-').substring(0, 60)}...
+            </td>
+            <td>
+                ${a.link_cloud_drive 
+                    ? `<a href="${a.link_cloud_drive}" target="_blank" class="btn-small btn-primary" style="text-decoration:none; display:inline-block;">🔗 Buka Link</a>` 
+                    : '<span style="color:#94a3b8;font-size:11px;font-style:italic;">Tidak ada link</span>'}
+            </td>
+            <td>
+                ${a.file_bukti_url 
+                    ? `<a href="${a.file_bukti_url}" target="_blank" class="btn-small btn-success" style="text-decoration:none; display:inline-block;">⬇️ Unduh File</a><br><small style="font-size:10px; color:#475569;">${a.file_bukti_nama || 'Lampiran'}</small>` 
+                    : '<span style="color:#94a3b8;font-size:11px;font-style:italic;">Tidak ada file</span>'}
+            </td>
+        </tr>
+    `).join('');
+}
 
 // ========== PIC ==========
 async function simpanPenanganan(){
