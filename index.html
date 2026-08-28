@@ -332,6 +332,29 @@
                 min-width: 140px !important;
             }
         }
+        /* ================= PERBAIKAN KONTRAS TEMA ================= */
+        /* Memaksa semua teks, label, dan opsi dropdown mengikuti variabel tema */
+        .card h1, .card h2, .card h3, .card h4, 
+        .card label, .card p, .card span, .card div,
+        .checkbox-item, .checkbox-item span,
+        .info-header strong, .role-title {
+            color: var(--text) !important;
+        }
+
+        /* Memastikan dropdown dan input memiliki kontras yang benar di mode apapun */
+        select option {
+            background: var(--input-bg);
+            color: var(--text);
+        }
+
+        /* Memperbaiki teks abu-abu/kusam yang hilang di light theme */
+        .file-hint, .timeline-date, small {
+            color: var(--muted) !important;
+        }
+
+        /* Pengecualian untuk teks berwarna khusus (seperti status peringatan/hijau) */
+        .active-header span.header-keputusan { color: var(--success) !important; }
+        .active-header span.header-rekomendasi { color: var(--primary) !important; }
     </style>
     <style>
         .d-pelapor,.d-tgl,.d-terlapor,.d-jabatan,.d-deskripsi,.d-rekomendasi,.d-keputusan{display:none !important}
@@ -843,11 +866,14 @@
         <div id="section-penetapan" class="section no-print">
             <div class="header"><h2>Panel Penetapan SK</h2><p>Penerbitan Surat Keputusan</p></div>
             <div class="card">
-                <div style="background: #f8fafc; padding: 15px; border-radius: 5px; border: 1px solid #cbd5e1; margin-bottom: 20px;">
-                    <label>Pengaturan Kop Surat Default</label>
+                <div style="background: var(--surface-soft); padding: 15px; border-radius: 5px; border: 1px solid var(--input-border); margin-bottom: 20px;">
+                    <label>Pengaturan Kop Surat Default (Berlaku Global)</label>
                     <div class="form-row" style="margin-bottom: 0;">
-                        <div class="form-group"><input type="file" id="kop-input" accept="image/*" style="background: white;"></div>
-                        <button class="btn-admin" style="width: auto; margin-top: 0;" onclick="simpanKopSurat()">Simpan Kop</button>
+                        <div class="form-group">
+                            <input type="file" id="kop-input" accept="image/*" style="background: var(--input-bg);">
+                        </div>
+                        <button class="btn-admin" style="width: auto; margin-top: 0;" onclick="simpanKopSurat()">💾 Simpan Kop</button>
+                        <button class="btn-danger" style="width: auto; margin-top: 0; background: #dc2626;" onclick="hapusKopSurat()">🗑️ Reset ke Bawaan</button>
                     </div>
                 </div>
 
@@ -1004,8 +1030,10 @@
             <div id="sk-print-area" class="card card-large" style="background:white; color:#111; box-shadow:0 4px 20px rgba(0,0,0,0.1);">
                 <div id="sk-kop-container" style="text-align:center; border-bottom:3px double #000; padding-bottom:12px; margin-bottom:16px;">
                     <img id="sk-kop-img" src="" style="max-width:100%; max-height:120px; display:none; margin:0 auto 10px;">
-                    <h3 style="margin:0; font-size:16px; font-weight:bold;">RUMAH SAKIT JIWA DAERAH ATMA HUSADA MAHAKAM</h3>
-                    <p style="margin:2px 0; font-size:11px;">Jl. Kakap No.23, Kel. Sei Dama, Kec. Samarinda Ilir, Kota Samarinda 75115<br>Telp: 0541 743364 | Email: rsjdahm@gmail.com</p>
+                    <div id="sk-kop-text-default">
+                        <h3 style="margin:0; font-size:16px; font-weight:bold;">RUMAH SAKIT JIWA DAERAH ATMA HUSADA MAHAKAM</h3>
+                        <p style="margin:2px 0; font-size:11px;">Jl. Kakap No.23, Kel. Sei Dama, Kec. Samarinda Ilir, Kota Samarinda 75115<br>Telp: 0541 743364 | Email: rsjdahm@gmail.com</p>
+                    </div>
                 </div>
                 <div style="text-align:center; margin:20px 0;">
                     <h2 id="sk-judul-preview" style="font-size:18px; text-decoration:underline; margin:0;">SURAT KEPUTUSAN</h2>
@@ -1750,6 +1778,7 @@ async function loadAllData(){
   await renderPICDirectory();
   await loadParamValues();
   await loadBuktiPIC();
+  await loadGlobalKop();
 }
 
 async function loadAduanOptions() {
@@ -2121,11 +2150,71 @@ function sinkronKeputusanOtorisasi(){
   const k=document.getElementById('ot-keputusan')?.value;
   if(k && k.includes('Kembalikan')){ const chk=document.getElementById('ot-approved'); if(chk) chk.checked=false; }
 }
-async function simpanKopSurat(){
-  const file=document.getElementById('kop-input')?.files?.[0];
-  if(!file){ showToast('Pilih file KOP', true); return; }
-  const res=await uploadFile('kop-surat', file);
-  if(res.url) showToast('KOP disimpan: '+res.path);
+// Variabel global penyimpan URL Kop
+let globalKopSuratUrl = null;
+
+// Fungsi 1: Menarik data Kop Surat dari database saat web dimuat
+async function loadGlobalKop() {
+    try {
+        const { data } = await supabaseClient
+            .from('system_settings')
+            .select('key_value')
+            .eq('key_name', 'default_kop_surat')
+            .single();
+            
+        globalKopSuratUrl = data && data.key_value ? data.key_value : null;
+        terapkanKopSurat();
+    } catch(e) {
+        globalKopSuratUrl = null;
+        terapkanKopSurat();
+    }
+}
+
+// Fungsi 2: Menerapkan Kop Surat ke tampilan UI 
+function terapkanKopSurat() {
+    const imgEl = document.getElementById('sk-kop-img');
+    const defaultTextEl = document.getElementById('sk-kop-text-default');
+    
+    if (globalKopSuratUrl) {
+        // Tampilkan gambar KOP kustom, sembunyikan teks bawaan
+        if (imgEl) { imgEl.src = globalKopSuratUrl; imgEl.style.display = 'block'; }
+        if (defaultTextEl) defaultTextEl.style.display = 'none';
+    } else {
+        // Sembunyikan gambar, tampilkan teks bawaan
+        if (imgEl) { imgEl.src = ''; imgEl.style.display = 'none'; }
+        if (defaultTextEl) defaultTextEl.style.display = 'block';
+    }
+}
+
+// Fungsi 3: Mengunggah dan menyimpan Kop Surat ke sistem global
+async function simpanKopSurat() {
+    const file = document.getElementById('kop-input')?.files?.[0];
+    if(!file) { showToast('Pilih file gambar KOP terlebih dahulu', true); return; }
+    
+    showToast('⏳ Sedang mengunggah Kop Surat...');
+    const res = await uploadFile('kop-surat', file);
+    
+    if(res.url) {
+        // Simpan tautan ke tabel pengaturan sistem untuk pemakaian global
+        await supabaseClient.from('system_settings').upsert([
+            { key_name: 'default_kop_surat', key_value: res.url }
+        ], { onConflict: 'key_name' });
+        
+        globalKopSuratUrl = res.url;
+        terapkanKopSurat();
+        document.getElementById('kop-input').value = '';
+        showToast('✅ KOP Surat berhasil diperbarui dan diterapkan!');
+    }
+}
+
+// Fungsi 4: Menghapus KOP Kustom dan kembali ke default
+async function hapusKopSurat() {
+    if(!confirm('Anda yakin ingin menghapus KOP kustom dan kembali ke teks bawaan sistem?')) return;
+    
+    await supabaseClient.from('system_settings').delete().eq('key_name', 'default_kop_surat');
+    globalKopSuratUrl = null;
+    terapkanKopSurat();
+    showToast('✅ Kop surat telah dikembalikan ke bawaan sistem');
 }
 async function kembalikanProses(dari){
   const map={ 'otorisasi':'ot-pilih-aduan', 'penetapan':'pen-pilih-aduan' };
@@ -2546,32 +2635,47 @@ async function renderPICDirectory(){
   }
 }
 
-async function loadAdminKorespondensi(){
-    const { data } = await supabaseClient.from('korespondensi').select('*').order('created_at',{ascending:false}).limit(50);
-    const listEl = document.getElementById('admin-kor-list');
-    if(!listEl) return;
-    
-    if(!data || data.length === 0){
-        listEl.innerHTML = '<div style="padding:15px; text-align:center; color:var(--muted);">Belum ada pesan masuk.</div>';
+async function loadAdminKorespondensi() {
+    const { data, error } = await supabaseClient
+        .from('korespondensi')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(50);
+        
+    if (error) {
+        showToast('Gagal memuat pesan: ' + error.message, true);
         return;
     }
     
-    listEl.innerHTML = data.map(k => `
-        <div style="border:1px solid var(--input-border); padding:16px; border-radius:8px; background:var(--surface-soft);">
-            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-                <strong style="color:var(--text);">${k.nama} <span style="color:var(--muted); font-size:12px; font-weight:normal;">(${k.email || 'Tanpa Email'})</span></strong>
-                <small style="color:var(--muted);">${new Date(k.created_at).toLocaleString('id-ID')}</small>
+    // Cari semua elemen dengan ID admin-kor-list untuk mengatasi duplikasi ID di HTML
+    const listEls = document.querySelectorAll('#admin-kor-list');
+    if (listEls.length === 0) return;
+    
+    const htmlOutput = (!data || data.length === 0) 
+        ? '<div style="padding:15px; text-align:center; color:var(--muted);">Belum ada pesan masuk.</div>'
+        : data.map(k => `
+            <div style="border:1px solid var(--input-border); padding:16px; border-radius:8px; background:var(--surface-soft);">
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                    <strong style="color:var(--text);">${k.nama} <span style="color:var(--muted); font-size:12px; font-weight:normal;">(${k.email || 'Tanpa Email'})</span></strong>
+                    <small style="color:var(--muted);">${new Date(k.created_at).toLocaleString('id-ID')}</small>
+                </div>
+                <p style="margin:0 0 14px 0; font-size:13px; color:var(--text); line-height:1.6;">${k.pesan}</p>
+                <div style="background:var(--input-bg); border:1px solid var(--input-border); padding:12px; border-radius:6px;">
+                    ${k.balasan ? 
+                        `<div style="color:var(--success); font-size:12px;"><b>Sudah dibalas:</b> ${k.balasan}</div>` : 
+                        `<textarea id="balas-${k.id}" placeholder="Tuliskan balasan resmi..." style="width:100%; min-height:70px; margin-bottom:8px; background:var(--input-bg); color:var(--text); border:1px solid var(--input-border); border-radius:6px; padding:10px;"></textarea>
+                         <button class="btn-success btn-small" onclick="balasPesan('${k.id}')">Kirim Balasan</button>`
+                    }
+                </div>
             </div>
-            <p style="margin:0 0 14px 0; font-size:13px; color:var(--text); line-height:1.6;">${k.pesan}</p>
-            <div style="background:var(--input-bg); border:1px solid var(--input-border); padding:12px; border-radius:6px;">
-                ${k.balasan ? 
-                    `<div style="color:var(--success); font-size:12px;"><b>Sudah dibalas:</b> ${k.balasan}</div>` : 
-                    `<textarea id="balas-${k.id}" placeholder="Tuliskan balasan resmi..." style="width:100%; min-height:70px; margin-bottom:8px;"></textarea>
-                     <button class="btn-success btn-small" onclick="balasPesan('${k.id}')">Kirim Balasan</button>`
-                }
-            </div>
-        </div>
-    `).join('');
+        `).join('');
+
+    // Perbarui semua container pesan yang ada di HTML
+    listEls.forEach(el => {
+        el.innerHTML = htmlOutput;
+    });
+    
+    showToast('✅ Pesan berhasil diperbarui');
 }
 
 async function balasPesan(id) {
