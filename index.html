@@ -371,56 +371,190 @@
                 min-width: 140px !important;
             }
         }
+
+        /* ================= KUSTOMISASI MODERN & PROPORSIONAL ================= */
+        /* 1. Standarisasi Tombol (CRUD & Aksi) agar Proporsional */
+        button {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600;
+            letter-spacing: 0.3px; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); 
+            border: 1px solid transparent; cursor: pointer; white-space: nowrap;
+        }
+        button.btn-small { padding: 6px 12px; font-size: 12px; border-radius: 6px; }
+
+        /* Efek Interaktif Tombol */
+        button:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
+        button:active { transform: translateY(0); filter: brightness(0.9); box-shadow: none; }
+
+        /* 2. Tata Letak Landing Kekinian */
+        .landing-hero-grid {
+            display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; 
+            align-items: center; max-width: 1320px; margin: 0 auto; padding: 60px 48px 40px;
+        }
+        .hero-visual { position: relative; border-radius: 24px; z-index: 1; }
+        .hero-visual-img {
+            width: 100%; height: 420px; object-fit: cover; border-radius: 24px;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,0.1);
+        }
+        /* Efek Melayang Kekinian */
+        .floating-element { animation: float-anim 6s ease-in-out infinite; }
+        @keyframes float-anim { 0% { transform: translateY(0px); } 50% { transform: translateY(-18px); } 100% { transform: translateY(0px); } }
+
+        /* Menimpa gaya hero-panel lama agar menyatu dengan gambar (Glassmorphism) */
+        .hero-panel.glass-panel {
+            position: absolute; bottom: -40px; left: -40px; width: 380px; transform: scale(0.9);
+            background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 24px; padding: 24px; z-index: 2;
+        }
+
+        @media (max-width: 900px) {
+            .landing-hero-grid { grid-template-columns: 1fr; padding: 40px 20px; text-align: center; }
+            .hero-panel.glass-panel { position: relative; bottom: 0; left: 0; width: 100%; transform: scale(1); margin-top: 20px; }
+            .hero-visual-img { height: 300px; }
+            .landing-copy p { margin: 20px auto; }
+        }
+
+        /* ================= KUSTOMISASI SIDEBAR MODERN ================= */
+        /* Latar belakang sidebar dengan efek kaca (Glassmorphism) */
+        .tab-container { 
+            background: rgba(15, 23, 42, 0.45) !important; 
+            backdrop-filter: blur(16px); 
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 16px !important; 
+            padding: 16px 12px !important; 
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2) !important;
+        }
+
+        /* Penyesuaian latar saat mode Light Theme aktif */
+        body.light-theme .tab-container {
+            background: rgba(255, 255, 255, 0.75) !important;
+            border: 1px solid rgba(148, 163, 184, 0.2) !important;
+            box-shadow: 0 12px 40px rgba(15, 23, 42, 0.06) !important;
+        }
+
+        /* Tampilan dan Transisi Tombol Navigasi */
+        .tab-btn { 
+            font-weight: 600 !important; 
+            font-size: 14px !important; 
+            padding: 12px 16px !important; 
+            border-radius: 12px !important; 
+            margin-bottom: 6px !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            color: var(--muted) !important;
+            border: none !important;
+            background: transparent !important;
+        }
+
+        /* Animasi saat kursor menyentuh menu (Hover) */
+        .tab-btn:hover { 
+            background: rgba(255, 255, 255, 0.1) !important; 
+            color: var(--text) !important;
+            transform: translateX(6px);
+        }
+
+        body.light-theme .tab-btn:hover {
+            background: rgba(15, 23, 42, 0.06) !important;
+        }
+
+        /* Menu yang sedang aktif (Active State) */
+        .tab-btn.active { 
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%) !important; 
+            color: #ffffff !important; 
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35) !important;
+            transform: translateX(6px);
+        }
+        /* ================= SAPU BERSIH KONTRAS TEMA ================= */
+        /* Memaksa elemen input, tabel, dan card mematuhi variabel warna */
+        input, select, textarea, .form-group input, .form-group select, .form-group textarea {
+            background-color: var(--input-bg) !important;
+            color: var(--text) !important;
+            border-color: var(--input-border) !important;
+        }
+
+        /* Memperbaiki header info dan timeline */
+        .info-header, .active-header, .timeline li, .param-list li {
+            background-color: var(--surface-soft) !important;
+            color: var(--text) !important;
+            border-color: var(--input-border) !important;
+        }
+
+        /* Memperbaiki tulisan di tabel cetak dan dashboard */
+        table.dashboard-table th, table.dashboard-table td,
+        #sk-print-area, #laporan-print-area, #sk-print-area p, #sk-print-area span,
+        #laporan-print-area p, #laporan-print-area span {
+            color: var(--text) !important;
+        }
+        body.light-theme #sk-print-area, body.light-theme #laporan-print-area {
+            color: #000 !important; /* Area cetak harus tetap hitam di mode terang */
+        }
+
+        /* Area cetak (SK & Laporan) dikunci menjadi hitam-putih saat diprint sungguhan */
+        @media print {
+            #sk-print-area *, #laporan-print-area * {
+                color: #000 !important;
+                background: #fff !important;
+            }
+        }
+
     </style>
 </head>
 
 <body>
     <div id="landing-screen">
-        <nav class="top-bar no-print" style="position:sticky; top:0; left:0; right:0; backdrop-filter: blur(16px); background: rgba(2,6,23,0.8); margin-bottom:0;">
+        <nav class="top-bar no-print" style="position:sticky; top:0; left:0; right:0; backdrop-filter: blur(16px); background: rgba(2,6,23,0.8); margin-bottom:0; z-index:99;">
             <div style="display:flex; align-items:center; gap:14px;">
-                <div style="width:45px; height:45px; border-radius:16px; background: #dc2626; display:flex; align-items:center; justify-content:center; font-weight:800; color:white;">S</div>
+                <!-- Tempat Logo Dinamis -->
+                <img id="top-logo-img" src="" style="height:45px; width:auto; border-radius:8px; display:none; object-fit:contain;">
+                <div id="top-logo-default" style="width:45px; height:45px; border-radius:16px; background: #dc2626; display:flex; align-items:center; justify-content:center; font-weight:800; color:white;">S</div>
                 <div>
                     <div style="font-weight:700; letter-spacing:.08em;">SIGAP</div>
-                    <div style="font-size:11px; color:#94a3b8; letter-spacing:.14em; text-transform:uppercase;">Sistem Pelaporan Etik & Hukum RSJD ATMA HUSADA MAHAKAM</div>
+                    <div style="font-size:11px; color:#94a3b8; letter-spacing:.14em; text-transform:uppercase;">Sistem Pelaporan Etik & Hukum RSJD</div>
                 </div>
             </div>
             <div style="display:flex; align-items:center; gap:16px; font-size:0.95rem; color:#cbd5e1;">
-                
-                <a href="#features" style="text-decoration:none;color:inherit;">Fitur</a>
-                <a href="#modules" style="text-decoration:none;color:inherit;">Modul</a>
-                <a href="#security" style="text-decoration:none;color:inherit;">Keamanan</a>
-                <a href="#contact" style="text-decoration:none;color:inherit;">Kontak</a>
-                <button class="hero-btn hero-btn btn-primary-hero" onclick="openLoginModal()">Aduan</button>
+                <a href="#features" style="text-decoration:none;color:inherit; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='inherit'">Fitur</a>
+                <a href="#modules" style="text-decoration:none;color:inherit; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='inherit'">Modul</a>
+                <a href="#survey-rekap-section" style="text-decoration:none;color:inherit; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='inherit'">Survey</a>
+                <button class="btn-primary" style="border-radius: 999px;" onclick="openLoginModal()">Masuk / Aduan</button>
             </div>
         </nav>
-        <section class="landing-hero">
+        <section class="landing-hero-grid">
             <div class="landing-copy">
-                <span class="eyebrow">SIGAP Etik dan Hukum - Sistem Integrasi Gerak Aduan Pelanggaran Etik dan Hukum</span>
-                <h1>SIGAP Etik dan Hukum: Sistem Integrasi <strong>Gerak Aduan Pelanggaran Etik dan Hukum</strong></h1>
-                <p>Platform terpadu untuk integrasi pelaporan, gerak cepat verifikasi, penanganan aduan etik & hukum, hingga penerbitan SK penetapan dalam satu alur kerja.</p>
+                <span class="eyebrow">SIGAP Etik dan Hukum Integrasi RSJD</span>
+                <h1 id="landing-title-text" style="font-size: clamp(2.8rem, 3.5vw, 4rem); line-height: 1.1; margin: 0; letter-spacing: -0.03em;">
+                    Sistem Integrasi <strong style="color: #facc15;">Gerak Aduan Pelanggaran Etik</strong>
+                </h1>
+                <p id="landing-desc-text" style="color: var(--muted); font-size: 1.05rem; line-height: 1.8; max-width: 540px; margin: 24px 0 32px;">
+                    Platform terpadu untuk integrasi pelaporan, gerak cepat verifikasi, penanganan aduan etik & hukum, hingga penerbitan SK penetapan dalam satu alur kerja transparan.
+                </p>
                 <div class="hero-actions">
-                    <button class="hero-btn btn-primary-hero" onclick="openLoginModal()">Buka Halaman Aduan</button>
-                    <button class="hero-btn btn-secondary-hero" onclick="document.getElementById('features').scrollIntoView({ behavior: 'smooth' })">Pelajari Fitur</button>
+                    <button class="btn-primary" style="padding: 16px 28px; font-size: 15px; border-radius: 999px;" onclick="openLoginModal()">Buka Halaman Aduan</button>
+                    <button style="background: rgba(255,255,255,0.08); color: var(--text); border: 1px solid rgba(255,255,255,0.12); padding: 16px 28px; font-size: 15px; border-radius: 999px;" onclick="document.getElementById('features').scrollIntoView({ behavior: 'smooth' })">Pelajari Fitur</button>
                 </div>
-                
             </div>
-            <div class="hero-panel">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
-                    <h3>Dashboard Aduan Etik</h3>
-                    <span style="background:#0f172a; color:#22c55e; padding:6px 12px; border-radius:999px; font-size:0.82rem;">Realtime</span>
-                </div>
-                <div class="hero-card">
-                    <div class="mini-card"><div><span>Total Aduan</span><strong id="landing-total">0</strong></div><span style="color:#22c55e;" id="landing-status-total">Memuat...</span></div>
-                    <div class="mini-card"><div><span>Aduan Dalam Proses</span><strong id="landing-processing">0</strong></div><span style="color:#facc15;" id="landing-status-processing">Memuat...</span></div>
-                </div>
-                <div class="hero-stats">
-                    <p>Status Penanganan</p>
-                    <div class="meter"><div id="landing-meter"></div></div>
-                    <p style="margin-top:12px; color:#f8fafc;"><strong id="landing-percent">0%</strong> Dalam Proses</p>
+            
+            <div class="hero-visual floating-element">
+                <img id="landing-hero-img" class="hero-visual-img" src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&q=80&w=1200" alt="Representasi Rumah Sakit dan Hukum">
+                
+                <div class="hero-panel glass-panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom: 15px;">
+                        <h3 style="margin:0; color:#fff;">Status Pelayanan Aduan</h3>
+                        <span style="background:rgba(34, 197, 94, 0.2); color:#4ade80; padding:4px 10px; border-radius:999px; font-size:0.75rem; border: 1px solid rgba(34, 197, 94, 0.3);">Realtime</span>
+                    </div>
+                    <div class="hero-card" style="margin-top:0;">
+                        <div class="mini-card" style="background: rgba(255,255,255,0.05); padding: 12px 16px;">
+                            <div><span style="font-size:0.8rem;">Total Aduan</span><strong id="landing-total" style="font-size:1.5rem; color:#fff;">0</strong></div>
+                        </div>
+                        <div class="hero-stats" style="background:transparent; padding:0;">
+                            <p style="margin-top:10px;">Aduan Dalam Proses / Ditangani</p>
+                            <div class="meter"><div id="landing-meter"></div></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
-                <section id="publikasi" class="feature-section" style="padding-top:60px;">
+        <section id="publikasi" class="feature-section" style="padding-top:60px;">
             <div class="landing-section-title">
                 <h2>Publikasi & Edukasi</h2>
                 <p>Materi edukasi interaktif untuk meningkatkan pemahaman etik dan hukum - Menampilkan hingga 10 dokumen terbaru yang dibagikan</p>
@@ -539,11 +673,12 @@
     <div id="app-screen">
         
         <div class="top-bar no-print">
-            <div><b id="top-instansi-name">RSJD Atma Husada Mahakam</b> | SIGAP</div>
+        <div><b id="top-instansi-name">RSJD Atma Husada Mahakam</b> | SIGAP</div>
             <div>
                 <button class="btn-admin btn-small sidebar-toggle-btn" onclick="toggleSidebar()">☰ Sidebar</button>
                 <span class="badge" id="top-role-badge">Role</span>
                 <button class="btn-verify btn-small" style="margin-left: 6px;" onclick="ubahPassword()">🔑 Ubah Password</button>
+                <button class="btn-small" style="margin-left: 6px; background-color: #6366f1; color: white; border: none; border-radius: 6px; padding: 6px 12px; cursor: pointer;" onclick="toggleTheme()">🌓 Tema</button>
                 <button class="btn-submit btn-small" style="margin-left: 6px;" onclick="logout()">Keluar</button>
             </div>
         </div>
@@ -1163,8 +1298,11 @@
         </div>
 
         <div id="section-dashboard" class="section no-print">
-            <div class="header"><h2>Dashboard Statistik</h2><p>Infografis Data Aduan Terkini</p><button class="hero-btn btn-secondary-hero" onclick="toggleTheme()" style="margin-top:12px;">Ubah Tema</button></div>
-            <div class="card card-large">
+                <div class="header">
+                    <h2>Dashboard Statistik</h2>
+                    <p>Infografis Data Aduan Terkini</p>
+                </div>
+                <div class="card card-large">
                 <div style="display:flex; gap:15px; flex-wrap:wrap; margin-bottom: 20px;">
                     <div class="stat-box" style="background:#e0f2fe; color:#0369a1;">
                         <h3 id="dash-tot">0</h3><p>Total Laporan Masuk</p>
@@ -1434,6 +1572,38 @@
                 </div>
             </div>
             
+            <!-- PANEL KUSTOMISASI LANDING PAGE -->
+            <div class="card" style="background:var(--card); border:1px solid var(--primary); padding:20px; margin-top: 20px;">
+                <h3 style="margin-top:0; color:var(--primary); border-bottom:1px solid var(--input-border); padding-bottom:10px;">🎨 Kustomisasi Tampilan Halaman Depan (Landing Page)</h3>
+                <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">Sesuaikan logo aplikasi, gambar ilustrasi (*Hero Image*), dan narasi sistem.</p>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Judul Utama Sistem</label>
+                        <textarea id="set-landing-title" style="min-height:70px;" placeholder="Gunakan tag <strong> untuk menebalkan kata."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Deskripsi / Sub-judul</label>
+                        <textarea id="set-landing-desc" style="min-height:70px;"></textarea>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Upload Logo Sistem (Transparan Disarankan)</label>
+                        <input type="file" id="set-landing-logo" accept="image/png, image/jpeg">
+                    </div>
+                    <div class="form-group">
+                        <label>Upload Gambar Ilustrasi / Hero Image</label>
+                        <input type="file" id="set-landing-img" accept="image/png, image/jpeg">
+                    </div>
+                </div>
+                
+                <div style="display:flex; gap:10px; margin-top:10px;">
+                    <button class="btn-primary" onclick="simpanKustomisasiLanding()">💾 Simpan & Terapkan Kustomisasi</button>
+                    <button class="btn-danger" style="background: #dc2626;" onclick="resetKustomisasiLanding()">🗑️ Reset ke Bawaan</button>
+                </div>
+            </div>
             <button class="btn-verify" style="margin-top: 20px;" onclick="simpanChecklistHakAkses()">Simpan Konfigurasi Hak Akses</button>
         </div>
 
@@ -1768,17 +1938,21 @@ async function loadRefData(){
 }
 
 // ========== ADUAN - REAL PUSH/PULL ==========
-async function loadAllData(){
-  await renderDashboardCharts();
-  await loadSurveyLanding();
-  await loadRefData();
-  await loadAduanOptions();
-  await updateDashboardStats();
-  await loadAdminPublikasi();
-  await renderPICDirectory();
-  await loadParamValues();
-  await loadBuktiPIC();
-  await loadGlobalKop();
+async function loadAllData() {
+    // Mengeksekusi semua request ke Supabase secara paralel agar proses loading jauh lebih cepat
+    await Promise.all([
+        renderDashboardCharts(),
+        loadSurveyLanding(),
+        loadRefData(),
+        loadAduanOptions(),
+        updateDashboardStats(),
+        loadAdminPublikasi(),
+        renderPICDirectory(),
+        loadParamValues(),
+        loadBuktiPIC(),
+        loadGlobalKop(),
+        loadKustomisasiLanding() // Memastikan data kustomisasi ditarik dan mengisi input form
+    ]);
 }
 
 async function loadAduanOptions() {
@@ -2748,7 +2922,7 @@ document.addEventListener('DOMContentLoaded', async ()=>{
 
   await checkSession();
   await loadAllData();
-
+  await loadKustomisasiLanding();
   // enter key login
   ['login-email','login-pass'].forEach(id=>{
     const el=document.getElementById(id);
@@ -2862,6 +3036,7 @@ async function loadAduanSuperAdmin() {
         </td></tr>`).join('');
 }
 
+
 async function editAduanSuperAdmin(id) {
     const { data: aduan } = await supabaseClient.from('aduan').select('*').eq('id', id).single();
     if (!aduan) return showToast('Aduan tidak ditemukan', true);
@@ -2883,6 +3058,114 @@ async function hapusAduanSuperAdmin(id) {
     await supabaseClient.from('aduan').delete().eq('id', id);
     showToast('Aduan dihapus');
     loadAduanSuperAdmin();
+}
+
+// VARIABEL DAN FUNGSI KUSTOMISASI LANDING PAGE
+let globalLandingConfig = {};
+
+async function loadKustomisasiLanding() {
+    try {
+        const { data } = await supabaseClient
+            .from('system_settings')
+            .select('key_value')
+            .eq('key_name', 'landing_page_config')
+            .single();
+            
+        if (data && data.key_value) {
+            globalLandingConfig = JSON.parse(data.key_value);
+            terapkanTampilanLanding();
+        }
+    } catch (e) {
+        // Abaikan jika tabel kosong, gunakan default
+    }
+}
+
+function terapkanTampilanLanding() {
+    // 1. Teks Judul dan Deskripsi (Menyinkronkan UI Landing dan Input Form)
+    if (globalLandingConfig.title) {
+        const t = document.getElementById('landing-title-text');
+        if (t) t.innerHTML = globalLandingConfig.title;
+        const inputT = document.getElementById('set-landing-title');
+        if (inputT) inputT.value = globalLandingConfig.title;
+    }
+    if (globalLandingConfig.desc) {
+        const d = document.getElementById('landing-desc-text');
+        if (d) d.textContent = globalLandingConfig.desc;
+        const inputD = document.getElementById('set-landing-desc');
+        if (inputD) inputD.value = globalLandingConfig.desc;
+    }
+    
+    // 2. Logo Dinamis
+    const logoImg = document.getElementById('top-logo-img');
+    const logoDef = document.getElementById('top-logo-default');
+    if (globalLandingConfig.logoUrl) {
+        if(logoImg) { logoImg.src = globalLandingConfig.logoUrl; logoImg.style.display = 'block'; }
+        if(logoDef) { logoDef.style.display = 'none'; }
+    } else {
+        if(logoImg) { logoImg.src = ''; logoImg.style.display = 'none'; }
+        if(logoDef) { logoDef.style.display = 'flex'; }
+    }
+    
+    // 3. Gambar Representatif (Hero Image)
+    const heroImg = document.getElementById('landing-hero-img');
+    if (globalLandingConfig.imgUrl && heroImg) {
+        heroImg.src = globalLandingConfig.imgUrl;
+    }
+}
+
+async function simpanKustomisasiLanding() {
+    const title = document.getElementById('set-landing-title').value.trim();
+    const desc = document.getElementById('set-landing-desc').value.trim();
+    const logoFile = document.getElementById('set-landing-logo')?.files?.[0];
+    const imgFile = document.getElementById('set-landing-img')?.files?.[0];
+    
+    showToast('⏳ Menyimpan konfigurasi, mohon tunggu...');
+    
+    let logoUrl = globalLandingConfig.logoUrl || null;
+    let imgUrl = globalLandingConfig.imgUrl || null;
+    
+    // Upload file jika dipilih (menggunakan fungsi uploadFile bawaan ke bucket 'publikasi' sementara waktu)
+    if (logoFile) {
+        const resLogo = await uploadFile('publikasi', logoFile);
+        if(resLogo.url) logoUrl = resLogo.url;
+    }
+    if (imgFile) {
+        const resImg = await uploadFile('publikasi', imgFile);
+        if(resImg.url) imgUrl = resImg.url;
+    }
+    
+    const configData = { title, desc, logoUrl, imgUrl };
+    
+    // Simpan JSON konfigurasi ke database
+    await supabaseClient.from('system_settings').upsert([
+        { key_name: 'landing_page_config', key_value: JSON.stringify(configData) }
+    ], { onConflict: 'key_name' });
+    
+    globalLandingConfig = configData;
+    terapkanTampilanLanding();
+    document.getElementById('set-landing-logo').value = '';
+    document.getElementById('set-landing-img').value = '';
+    
+    showToast('✅ Tampilan Landing Page berhasil diperbarui!');
+}
+
+async function resetKustomisasiLanding() {
+    if(!confirm('Reset seluruh kustomisasi landing page ke bawaan aplikasi?')) return;
+    
+    await supabaseClient.from('system_settings').delete().eq('key_name', 'landing_page_config');
+    globalLandingConfig = {};
+    
+    // Reset Data UI ke Asli
+    document.getElementById('landing-title-text').innerHTML = 'Sistem Integrasi <strong style="color: #facc15;">Gerak Aduan Pelanggaran Etik</strong>';
+    document.getElementById('landing-desc-text').textContent = 'Platform terpadu untuk integrasi pelaporan, gerak cepat verifikasi, penanganan aduan etik & hukum, hingga penerbitan SK penetapan dalam satu alur kerja transparan.';
+    const heroImg = document.getElementById('landing-hero-img');
+    if (heroImg) heroImg.src = 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&q=80&w=1200';
+    
+    document.getElementById('set-landing-title').value = '';
+    document.getElementById('set-landing-desc').value = '';
+    
+    terapkanTampilanLanding();
+    showToast('🗑️ Kustomisasi direset ke bawaan.');
 }
 
 // =========================================================
