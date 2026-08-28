@@ -1254,6 +1254,52 @@
             </div>
         </div>
 
+        <div id="section-admin" class="section no-print">
+    <div class="header">
+        <h2>Panel Admin</h2>
+        <p>Manajemen Publikasi, Edukasi, dan Korespondensi Masuk</p>
+    </div>
+    
+    <!-- Modul Publikasi -->
+    <div class="card card-large">
+        <h3 style="margin-top:0; border-bottom:1px solid var(--primary); padding-bottom:8px;">📤 Upload Publikasi & Edukasi</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Judul Publikasi</label>
+                <input type="text" id="adm-pub-judul" placeholder="Contoh: Pedoman Etik 2026">
+            </div>
+            <div class="form-group">
+                <label>Kategori</label>
+                <select id="adm-pub-kategori">
+                    <option value="SOP">SOP</option>
+                    <option value="Pedoman">Pedoman</option>
+                    <option value="Edukasi">Materi Edukasi</option>
+                    <option value="Regulasi">Regulasi RS</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>File Dokumen (PDF)</label>
+            <input type="file" id="adm-pub-file" accept=".pdf">
+        </div>
+        <button id="btn-upload-pub" class="btn-primary" onclick="uploadPublikasiBaru()">📤 Upload Dokumen</button>
+
+        <h3 style="margin-top:24px; font-size:14px;">Daftar Publikasi Aktif</h3>
+        <div id="adm-pub-manage-list" style="background:var(--surface-soft); border:1px solid var(--input-border); border-radius:8px; padding:12px;">
+            Memuat publikasi...
+        </div>
+    </div>
+
+    <!-- Modul Pesan & Balasan (Diakses via RBAC 'admin') -->
+    <div class="card card-large" style="margin-top:20px;">
+        <h3 style="margin-top:0; border-bottom:1px solid var(--primary); padding-bottom:8px;">✉️ Manajemen Korespondensi (Pesan Masuk)</h3>
+        <button class="btn-primary btn-small" style="margin-bottom: 16px;" onclick="loadAdminKorespondensi()">🔄 Refresh Pesan</button>
+        <div id="admin-kor-list" style="display:flex; flex-direction:column; gap:12px;">
+            Memuat pertanyaan...
+        </div>
+    </div>
+</div>
+
         <div id="section-superadmin" class="section card card-large no-print">
             <div class="header"><h2>SuperAdmin Control Panel</h2><p>Konfigurasi Akses Modul & Database</p></div>
             
@@ -1510,6 +1556,80 @@ async function uploadFile(bucket, file){
   return { url: pub?.publicUrl || null, path: data.path };
 }
 
+async function loadSurveyLanding() {
+    const { data } = await supabaseClient.from('survey_kepuasan').select('*').order('created_at', {ascending: false});
+    if(!data || data.length === 0) return;
+
+    const total = data.length;
+    const avg = (data.reduce((sum, r) => sum + r.rating, 0) / total).toFixed(1);
+    
+    // Tentukan Aspek Teratas
+    const aspekCount = {};
+    data.forEach(r => {
+        let aspekArr = [];
+        try { aspekArr = typeof r.aspek_dinilai === 'string' ? JSON.parse(r.aspek_dinilai) : r.aspek_dinilai; } catch(e){}
+        (aspekArr || []).forEach(a => { aspekCount[a] = (aspekCount[a] || 0) + 1; });
+    });
+    
+    let topAspek = 'Belum Ada';
+    let maxCount = 0;
+    for(const [a, c] of Object.entries(aspekCount)) {
+        if(c > maxCount) { maxCount = c; topAspek = a; }
+    }
+
+    // Distribusi Rating Bintang
+    const dist = {5:0, 4:0, 3:0, 2:0, 1:0};
+    data.forEach(r => { if(dist[r.rating] !== undefined) dist[r.rating]++; });
+
+    // Update Elemen Teks
+    const set = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+    set('rekap-total', total);
+    set('rekap-avg', avg);
+    set('rekap-top-aspek', topAspek);
+    set('rekap-last-update', 'Data Aktual');
+
+    // Render Bar Distribusi
+    const distHtml = Object.keys(dist).sort((a,b)=>b-a).map(k => {
+        const pct = ((dist[k]/total)*100).toFixed(0);
+        return `<div style="display:flex; align-items:center; gap:10px; font-size:12px;">
+            <span style="width:30px;">${k} ⭐</span>
+            <div style="flex:1; height:8px; background:var(--input-border); border-radius:4px; overflow:hidden;">
+                <div style="height:100%; width:${pct}%; background:#f59e0b;"></div>
+            </div>
+            <span style="width:35px; text-align:right;">${pct}%</span>
+        </div>`;
+    }).join('');
+    
+    const rekapDist = document.getElementById('rekap-distribusi');
+    if(rekapDist) rekapDist.innerHTML = distHtml;
+
+    // Render Ulasan (Batas 5 ulasan terbaik/terbaru)
+    const ulasanHtml = data.filter(r => r.ulasan).slice(0, 5).map(r => `
+        <div style="background:var(--surface-soft); padding:12px; border-radius:6px; border:1px solid var(--input-border); font-size:12px; color:var(--text);">
+            <div style="color:#f59e0b; margin-bottom:6px; letter-spacing:2px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+            <i style="line-height:1.6;">"${r.ulasan}"</i>
+        </div>
+    `).join('');
+    
+    const rekapUlas = document.getElementById('rekap-ulasan');
+    if(rekapUlas) rekapUlas.innerHTML = ulasanHtml || '<div style="font-size:12px; color:var(--muted);">Belum ada ulasan berbasis teks.</div>';
+
+    // Render Tabel Detail
+    const tbody = document.getElementById('rekap-table-body');
+    if(tbody) {
+        tbody.innerHTML = data.slice(0, 10).map(r => {
+            let aspek = r.aspek_dinilai || [];
+            try { if(typeof aspek === 'string') aspek = JSON.parse(aspek); } catch(e){}
+            return `<tr>
+                <td>${new Date(r.created_at).toLocaleDateString('id-ID')}</td>
+                <td style="color:#f59e0b;">${'★'.repeat(r.rating)}</td>
+                <td>${Array.isArray(aspek) ? aspek.join(', ') : '-'}</td>
+                <td>${r.ulasan || '-'}</td>
+            </tr>`;
+        }).join('');
+    }
+}
+
 // ========== REF DATA REAL ==========
 async function loadRefData(){
   // kategori
@@ -1572,12 +1692,15 @@ async function loadRefData(){
 
 // ========== ADUAN - REAL PUSH/PULL ==========
 async function loadAllData(){
+  await renderDashboardCharts();
+  await loadSurveyLanding();
   await loadRefData();
   await loadAduanOptions();
   await updateDashboardStats();
   await loadAdminPublikasi();
   await renderPICDirectory();
   await loadParamValues();
+  
 }
 
 async function loadAduanOptions(){
@@ -1604,13 +1727,72 @@ async function updateDashboardStats(){
     set('stat-proses', (stats.diverifikasi||0)+(stats.tereskalasi||0)+(stats.diproses_pic||0)+(stats.menunggu_otorisasi||0));
     set('stat-selesai', stats.selesai_sk);
     set('stat-rating', stats.avg_rating||'-');
-    // hero mini cards
+    
     document.querySelectorAll('.mini-card strong').forEach((el,i)=>{
       if(i===0) el.textContent=stats.total_aduan||0;
       if(i===1) el.textContent=stats.selesai_sk||0;
     });
   }
 }
+
+async function renderDashboardCharts() {
+    // Ambil data aduan lengkap untuk diolah
+    const { data } = await supabaseClient.from('v_aduan_lengkap').select('kategori_nama, status, created_at');
+    if(!data || data.length === 0) return;
+
+    const katCount = {};
+    const statusCount = {};
+    const monthCount = {};
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+    // Agregasi Data
+    data.forEach(row => {
+        const k = row.kategori_nama || 'Lain-lain';
+        katCount[k] = (katCount[k] || 0) + 1;
+
+        const s = row.status || 'Baru';
+        statusCount[s] = (statusCount[s] || 0) + 1;
+
+        if(row.created_at) {
+            const d = new Date(row.created_at);
+            const m = `${monthNames[d.getMonth()]} ${d.getFullYear()}`;
+            monthCount[m] = (monthCount[m] || 0) + 1;
+        }
+    });
+
+    // Update Tabel Kategori di bawah grafik
+    const tbody = document.getElementById('dash-kat-body');
+    if(tbody) {
+        tbody.innerHTML = Object.entries(katCount).map(([k, v]) => `<tr><td>${k}</td><td>${v} Laporan</td></tr>`).join('');
+    }
+
+    // Hapus instance chart lama agar tidak bertumpuk
+    Object.values(dashCharts).forEach(c => { if(c) c.destroy(); });
+
+    const createChart = (id, type, labels, dataArr, title, useMultiColor = true) => {
+        const ctx = document.getElementById(id);
+        if(!ctx) return null;
+        
+        const colors = ['rgba(59, 130, 246, 0.8)', 'rgba(16, 185, 129, 0.8)', 'rgba(245, 158, 11, 0.8)', 'rgba(239, 68, 68, 0.8)', 'rgba(139, 92, 246, 0.8)'];
+        const bgColors = useMultiColor ? colors.slice(0, labels.length) : colors[0];
+        
+        return new Chart(ctx, {
+            type: type,
+            data: {
+                labels: labels,
+                datasets: [{ label: title, data: dataArr, backgroundColor: bgColors, borderWidth: 1 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    };
+
+    // Inisialisasi Ulang
+    dashCharts.bar = createChart('dashboard-chart', 'bar', Object.keys(katCount), Object.values(katCount), 'Jumlah Aduan');
+    dashCharts.pie = createChart('dashboard-pie', 'pie', Object.keys(katCount), Object.values(katCount), 'Distribusi Kategori');
+    dashCharts.doughnut = createChart('dashboard-doughnut', 'doughnut', Object.keys(statusCount), Object.values(statusCount), 'Status Aduan');
+    dashCharts.line = createChart('dashboard-line', 'line', Object.keys(monthCount).reverse(), Object.values(monthCount).reverse(), 'Tren Laporan per Bulan', false);
+}
+
 
 async function kirimLaporan(){
   const nama=document.getElementById('input-nama')?.value.trim();
@@ -2240,8 +2422,43 @@ async function renderPICDirectory(){
 }
 
 async function loadAdminKorespondensi(){
-  const { data } = await supabaseClient.from('korespondensi').select('*').order('created_at',{ascending:false}).limit(20);
-  console.log('korespondensi admin', data);
+    const { data } = await supabaseClient.from('korespondensi').select('*').order('created_at',{ascending:false}).limit(50);
+    const listEl = document.getElementById('admin-kor-list');
+    if(!listEl) return;
+    
+    if(!data || data.length === 0){
+        listEl.innerHTML = '<div style="padding:15px; text-align:center; color:var(--muted);">Belum ada pesan masuk.</div>';
+        return;
+    }
+    
+    listEl.innerHTML = data.map(k => `
+        <div style="border:1px solid var(--input-border); padding:16px; border-radius:8px; background:var(--surface-soft);">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                <strong style="color:var(--text);">${k.nama} <span style="color:var(--muted); font-size:12px; font-weight:normal;">(${k.email || 'Tanpa Email'})</span></strong>
+                <small style="color:var(--muted);">${new Date(k.created_at).toLocaleString('id-ID')}</small>
+            </div>
+            <p style="margin:0 0 14px 0; font-size:13px; color:var(--text); line-height:1.6;">${k.pesan}</p>
+            <div style="background:var(--input-bg); border:1px solid var(--input-border); padding:12px; border-radius:6px;">
+                ${k.balasan ? 
+                    `<div style="color:var(--success); font-size:12px;"><b>Sudah dibalas:</b> ${k.balasan}</div>` : 
+                    `<textarea id="balas-${k.id}" placeholder="Tuliskan balasan resmi..." style="width:100%; min-height:70px; margin-bottom:8px;"></textarea>
+                     <button class="btn-success btn-small" onclick="balasPesan('${k.id}')">Kirim Balasan</button>`
+                }
+            </div>
+        </div>
+    `).join('');
+}
+
+async function balasPesan(id) {
+    const balasan = document.getElementById(`balas-${id}`).value.trim();
+    if(!balasan) { showToast('Balasan tidak boleh kosong', true); return; }
+    
+    const { error } = await supabaseClient.from('korespondensi').update({ balasan: balasan }).eq('id', id);
+    if(error) { showToast(error.message, true); return; }
+    
+    showToast('✅ Balasan terkirim ke pengguna');
+    loadAdminKorespondensi(); // Refresh daftar admin
+    loadKorespondensiHistory(); // Refresh riwayat pengguna
 }
 async function uploadPublikasiBaru() {
     // 1. Ambil nilai dari input form
