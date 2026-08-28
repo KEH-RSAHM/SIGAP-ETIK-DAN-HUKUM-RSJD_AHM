@@ -496,7 +496,118 @@
                 background: #fff !important;
             }
         }
+        /* ================= KUMPULAN PERBAIKAN UI & BUG ================= */
 
+        /* 1. Perbaikan Tombol Hapus (Referensi, Publikasi, Parameter) agar tidak kepanjangan */
+        button.btn-small, 
+        #adm-pub-manage-list button, 
+        #adm-param-list button { 
+            width: max-content !important; 
+            padding-left: 14px !important; 
+            padding-right: 14px !important; 
+            flex: 0 0 auto;
+        }
+
+        /* 2. Perbaikan Sidenav (Teks Keluar Holder) */
+        .tab-container { 
+            overflow-x: hidden !important; 
+            overflow-y: auto !important; 
+        }
+        .tab-btn { 
+            height: auto !important; 
+            line-height: 1.4 !important; 
+            text-align: left !important; 
+            align-items: flex-start !important; 
+        }
+        @media (min-width: 901px) {
+            .tab-container { width: 260px !important; }
+            #app-screen { padding-left: 285px !important; }
+            .tab-btn { white-space: normal !important; }
+        }
+
+        /* 3. Perbaikan Kontras Area Verifikasi (Dropdown & Checkbox) */
+        .checkbox-group { 
+            background-color: var(--input-bg) !important; 
+            border-color: var(--input-border) !important; 
+        }
+        .checkbox-item, .checkbox-item span {
+            color: var(--text) !important;
+        }
+        select option { 
+            background-color: var(--input-bg) !important; 
+            color: var(--text) !important; 
+        }
+        /* ================= PERBAIKAN TUNTAS KONTRAS TEMA GELAP ================= */
+
+        /* 1. Perbaikan Direktori Komite / PIC */
+        #pic-directory-list { 
+            background-color: var(--input-bg) !important; 
+            border-color: var(--input-border) !important; 
+        }
+        #pic-directory-list div, #pic-directory-list span { 
+            color: var(--text) !important; 
+            border-color: var(--input-border) !important; 
+        }
+
+        /* 2. Perbaikan Hint / Info di Halaman SK & Panel Lainnya */
+        #info-jenis-dokumen, #print-settings-info, #cetak-sk-info, #sa-aduan-info, .active-header { 
+            background-color: var(--surface-soft) !important; 
+            color: var(--text) !important; 
+            border-color: var(--input-border) !important; 
+        }
+
+        /* 3 & 4. Area Cetak SK dan Laporan (Dikunci: Selalu Kertas Putih & Tinta Hitam) */
+        #sk-print-area, #laporan-print-area { 
+            background-color: #ffffff !important; 
+        }
+        #sk-print-area *, #laporan-print-area * { 
+            color: #000000 !important; 
+        }
+        /* Menjaga border tabel cetak tetap tegas */
+        #sk-print-area table td, #sk-print-area table th,
+        #laporan-print-area table td, #laporan-print-area table th { 
+            border-color: #000000 !important; 
+            background-color: transparent !important; 
+        }
+        /* Penyesuaian khusus box ringkasan di Laporan */
+        #lap-stat-ringkas div { 
+            background-color: #ffffff !important; 
+            border-color: #94a3b8 !important; 
+        }
+
+        /* 5. Perbaikan Matriks Hak Akses (SuperAdmin) */
+        .role-card { 
+            background-color: var(--input-bg) !important; 
+            border-color: var(--input-border) !important; 
+        }
+        .role-title, .role-grid label { 
+            color: var(--text) !important; 
+            border-color: var(--input-border) !important; 
+        }
+
+        /* 6. Memastikan Tulisan Semua Tombol Aksi Terbaca (Putih Cerah) */
+        .btn-submit, .btn-verify, .btn-escalate, .btn-pic, .btn-otorisasi, 
+        .btn-admin, .btn-search, .btn-auto, .btn-pdf, .btn-success, 
+        .btn-danger, .btn-primary {
+            color: #ffffff !important;
+        }
+        /* Mengunci warna tabel di area cetak agar selalu hitam di atas putih */
+        #laporan-print-area table, 
+        #laporan-print-area th, 
+        #laporan-print-area td,
+        #sk-print-area table, 
+        #sk-print-area th, 
+        #sk-print-area td {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            border-color: #000000 !important;
+        }
+
+        /* Memastikan latar belakang selang-seling (stripes) pada tabel cetak tidak menjadi gelap */
+        #laporan-print-area table tr:nth-child(even),
+        #sk-print-area table tr:nth-child(even) {
+            background-color: #f8f9fa !important;
+        }
     </style>
 </head>
 
@@ -1298,10 +1409,10 @@
         </div>
 
         <div id="section-dashboard" class="section no-print">
-                <div class="header">
-                    <h2>Dashboard Statistik</h2>
-                    <p>Infografis Data Aduan Terkini</p>
-                </div>
+            <div class="header">
+                <h2>Dashboard Statistik</h2>
+                <p>Infografis Data Aduan Terkini</p>
+            </div>
                 <div class="card card-large">
                 <div style="display:flex; gap:15px; flex-wrap:wrap; margin-bottom: 20px;">
                     <div class="stat-box" style="background:#e0f2fe; color:#0369a1;">
@@ -1501,7 +1612,10 @@
     <!-- Modul Pesan & Balasan (Diakses via RBAC 'admin') -->
     <div class="card card-large" style="margin-top:20px;">
         <h3 style="margin-top:0; border-bottom:1px solid var(--primary); padding-bottom:8px;">✉️ Manajemen Korespondensi (Pesan Masuk)</h3>
-        <button class="btn-primary btn-small" style="margin-bottom: 16px;" onclick="loadAdminKorespondensi()">🔄 Refresh Pesan</button>
+        <div style="display:flex; gap:10px; margin-bottom: 16px;">
+            <button class="btn-primary btn-small" onclick="loadAdminKorespondensi()">🔄 Refresh Pesan</button>
+            <button class="btn-success btn-small" onclick="kirimSemuaBalasanSekaligus()">📤 Kirim Semua Balasan Terisi</button>
+        </div>
         <div id="admin-kor-list" style="display:flex; flex-direction:column; gap:12px;">
             Memuat pertanyaan...
         </div>
@@ -2863,6 +2977,35 @@ async function balasPesan(id) {
     loadAdminKorespondensi(); // Refresh daftar admin
     loadKorespondensiHistory(); // Refresh riwayat pengguna
 }
+async function kirimSemuaBalasanSekaligus() {
+    // 1. Ambil semua kotak textarea balasan yang muncul di layar
+    const semuaKotakBalasan = document.querySelectorAll('textarea[id^="balas-"]');
+    let adaYangDikirim = false;
+
+    // 2. Loop dan periksa satu per satu
+    for (let kotak of semuaKotakBalasan) {
+        const id_pesan = kotak.id.replace('balas-', '');
+        const isi_balasan = kotak.value.trim();
+        
+        // 3. Hanya proses ke database JIKA kotak tersebut ADA isinya
+        if (isi_balasan !== '') {
+            adaYangDikirim = true;
+            await supabaseClient.from('korespondensi').update({ balasan: isi_balasan }).eq('id', id_pesan);
+        }
+    }
+
+    // 4. Validasi akhir
+    if (!adaYangDikirim) {
+        showToast('Harap isi setidaknya satu balasan terlebih dahulu.', true);
+        return;
+    }
+
+    // 5. Sukses
+    showToast('✅ Semua balasan yang diisi berhasil dikirim');
+    loadAdminKorespondensi(); 
+    loadKorespondensiHistory(); 
+}
+
 async function uploadPublikasiBaru() {
     // 1. Ambil nilai dari input form
     const judul = document.getElementById('adm-pub-judul')?.value.trim();
